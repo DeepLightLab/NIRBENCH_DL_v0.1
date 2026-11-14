@@ -1,6 +1,6 @@
 # NIRBENCH-DL v0.1
 
-[NIRBENCH-DL v0.1](https://deeplightlab.github.io/nirbench01/index.html) (live dashboard) benchmarks deep learning models on chemometric regression tasks based on near-infrared (NIR) spectra. It evaluates the out-of-the-box performance, without hyperparameter optimization, of **13 deep learning architectures** designed for NIR analysis against two baselines: the tabular foundation model **TabPFN-3.5** and an optimized **partial least squares (PLS)** reference with jointly selected preprocessing and latent variables. All methods use the same **30 fixed train/test tasks**. The benchmark is intended to show how consistently different architectures generalize across multiple spectral prediction tasks and to help researchers evaluate existing or newly developed models.
+[NIRBENCH-DL v0.1](https://deeplightlab.github.io/nirbench01/index.html) (live dashboard) benchmarks deep learning models on chemometric regression tasks based on near-infrared (NIR) spectra. It evaluates the out-of-the-box performance, without hyperparameter optimization, of **13 deep learning architectures** designed for NIR analysis against three baselines: the tabular foundation models **TabPFN-3.5** and **TabICLv2**, and an optimized **partial least squares (PLS)** reference with jointly selected preprocessing and latent variables. All methods use the same **30 fixed train/test tasks**. The benchmark is intended to show how consistently different architectures generalize across multiple spectral prediction tasks and to help researchers evaluate existing or newly developed models.
 
 
 ## Repository contents
@@ -9,6 +9,8 @@
 .
 ├── benchmark.py             # 13 TensorFlow/Keras models
 ├── benchmark_tabpfn.py      # TabPFN-3.5 regressor
+├── benchmark_tabicl.py      # TabICLv2 regressor
+├── TABICL_BASELINE.md        # TabICLv2 protocol and output details
 ├── benchmark_newmodel.py    # drop-in evaluator for a new Keras model
 ├── pls_baseline.py          # preprocessing-aware PLS baseline
 ├── validate_setup.py        # dataset and source-tree validation
@@ -43,6 +45,12 @@ The source architectures retain their benchmark-specific optimizer and learning-
 
 TabPFN is pretrained, so it has no epoch-selection phase. Feature and target scalers are fitted on the complete training partition. Ten fits use the complete training data as context and vary the TabPFN ensemble seed (12345–12354). The test partition is used only for prediction and scoring. The standard TabPFN-3.5 checkpoint is selected explicitly so a future package default cannot silently change the model.
 
+### TabICLv2
+
+TabICLv2 is also pretrained and uses the same fixed partitions, training-only feature and target standardization, and ten seeds (12345–12354) as TabPFN. Each run uses the complete training partition as context for the frozen regression model, with no cross-validation, fine-tuning or epoch selection.
+
+The baseline uses the pinned `tabicl-regressor-v2-20260212.ckpt` checkpoint and eight ensemble members per seed. Ensemble members are processed one at a time to limit memory use, without reducing the ensemble size. Predictions use the distribution mean and are returned to the target's original units. Reported metrics are the mean and sample standard deviation of held-out RMSE and R² over the ten seeds. In-context training metrics are left empty because the training labels are already available to the model.
+
 ### PLS
 
 Five-fold cross-validation on the training partition jointly selects:
@@ -54,7 +62,7 @@ Learned preprocessing state, including the MSC reference, is estimated inside ea
 
 ## Installation
 
-Python 3.13 is the reference environment. An NVIDIA GPU is strongly recommended for the deep learning and TabPFN runs.
+Python 3.13 is the reference environment. GPU acceleration is recommended for the deep learning and foundation-model runs.
 
 ### Conda
 
@@ -77,6 +85,12 @@ python -m pip install -r requirements.txt
 
 PyTorch and TensorFlow wheels are platform and CUDA dependent. If the pinned GPU wheels do not match your system, install the appropriate PyTorch and TensorFlow builds first, then install the remaining packages.
 
+For the TabICLv2 baseline, install the benchmarked package version:
+
+```bash
+python -m pip install tabicl==2.2.0
+```
+
 ## Obtain the TabPFN-3.5 weights
 
 The checkpoint is deliberately excluded because it has its own Prior Labs license. Install `tabpfn`, sign in to Prior Labs, and accept the TabPFN-3.5 model terms when prompted on first use. The standard checkpoint is named `tabpfn-v3.5-20260909.safetensors` and is normally stored in the TabPFN cache.
@@ -90,6 +104,16 @@ python benchmark_tabpfn.py \
 ```
 
 See the [official TabPFN installation instructions](https://github.com/PriorLabs/TabPFN#installation--setup) and the [TabPFN-3.5 model license](https://huggingface.co/Prior-Labs/tabpfn_3_5/blob/main/LICENSE). The weights permit research and limited internal evaluation and are not covered by this repository's Apache License 2.0.
+
+## Obtain the TabICLv2 weights
+
+The benchmark downloads `tabicl-regressor-v2-20260212.ckpt` from the [official TabICL checkpoint repository](https://huggingface.co/jingang/TabICL) on first use and reuses the cached file thereafter. The model weights are not bundled with NIRBENCH. To obtain the checkpoint before running the benchmark:
+
+```bash
+python benchmark_tabicl.py --download-only
+```
+
+Alternatively, provide an existing checkpoint using `--model-path`. Use `--offline` to require cached or explicitly supplied weights. The benchmark records the checkpoint's SHA-256 hash together with its package version and inference settings. See the [TabICL regressor documentation](https://tabicl.readthedocs.io/en/latest/api.html#tabicl.TabICLRegressor) for the upstream implementation and parameters.
 
 ## Validate the clean checkout
 
@@ -190,6 +214,20 @@ python benchmark_tabpfn.py --device cuda
 
 The command displays dataset and run progress bars. Add `--overwrite` to replace complete saved runs, or use `--dataset ...` for a subset.
 
+### TabICLv2 on all datasets
+
+```bash
+python benchmark_tabicl.py --device cuda
+```
+
+Use `--device cpu` for CPU inference. To select datasets by task ID or folder name:
+
+```bash
+python benchmark_tabicl.py --dataset 1 3 13 --device cuda
+```
+
+Completed seeds are checked and reused when the same command is run again. Changed configurations require a separate `--results-dir` so incompatible results are not combined. The current runner uses POSIX directory locking and should be run on Linux, macOS or WSL. See [TABICL_BASELINE.md](TABICL_BASELINE.md) for the complete protocol and available options.
+
 ### Optimized PLS on all datasets
 
 ```bash
@@ -204,13 +242,15 @@ python pls_baseline.py --dataset 1-Wheat_kernels_protein --max-lv 3
 
 ## Outputs
 
-Deep learning and TabPFN outputs are written below `results/<model>/`:
+Deep learning, TabPFN and TabICL outputs are written below `results/<model>/`:
 
 - `<model>_summary.csv`: one row per completed dataset;
 - `<dataset>_metrics.csv`: mean and standard deviation of repeated-run metrics;
 - `<dataset>_preds.csv`: measured and predicted values;
 - `<dataset>_plot.png`: prediction or training diagnostic plot;
-- TabPFN additionally writes `<dataset>_runs.csv` and `<dataset>_protocol.json`.
+- TabPFN and TabICL additionally write `<dataset>_runs.csv` and `<dataset>_protocol.json`.
+
+TabICLv2 uses `results/TabICLv2/` and also saves `<dataset>_predictions.npz` with all ten seeds' predictions, a global `protocol.json`, and per-seed completion records under `runs/`. Its `<dataset>_preds.csv` and plot represent the last seed, while the metric tables summarize all ten seeds.
 
 The PLS command writes `pls_baseline_benchmark.cvs` and `pls_preprocessing_search.csv`. The `.cvs` spelling is retained for compatibility with the current report and website pipeline.
 
@@ -220,22 +260,24 @@ The PLS command writes `pls_baseline_benchmark.cvs` and `pls_preprocessing_searc
 - Scaling and preprocessing parameters are learned from training data only.
 - RMSE is task-specific and remains in the original target units; do not average raw RMSE across tasks with different units.
 - The cross-task general score ranks models by RMSE within each dataset, maps ranks to 0–100, and averages across shared datasets.
-- Runtime is comparable within the published benchmark because all saved runs were obtained on the same workstation: Intel Core i9-13900K, NVIDIA GeForce RTX 2080 Ti, Windows 11/WSL2, and TensorFlow 2.20. Timed workloads differ by method and are recorded in the output schema.
+- Timed workloads differ by method and are recorded in the output schema. Foundation-model timing includes context preparation and test prediction; initial checkpoint download is excluded. Runtime comparisons should account for the workload and software settings used by each method.
 - Some task configurations share source samples, instruments, or targets. They are benchmark tasks rather than 30 statistically independent studies.
 
 ## Current result snapshot
 
-On the completed 30-task comparison, TabPFN-3.5 has the highest cross-task rank score (**94.5/100**), followed by optimized PLS (**87.4/100**), IPA (**73.1/100**), the wide-kernel 1D CNN (**69.0/100**), and DeepSpectra (**67.1/100**). PLS records the lowest RMSE on 16 tasks, TabPFN-3.5 on 12, DeepSpectra on one, and IPA on one. TabPFN-3.5 can lead the rank score while winning fewer tasks because it stays close to the top across nearly every task; the score rewards consistency over all within-task ranks rather than counting only first places.
+The completed 30-task comparison includes **16 methods**: 13 DL architectures and three baselines. TabPFN-3.5 has the highest cross-task rank score (**91.6/100**), followed by **TabICLv2 (88.0/100)** and optimized PLS (**86.4/100**). DeepSpectra and IPA each score **70.7/100**. PLS records the lowest RMSE on 16 tasks, TabPFN-3.5 on nine and TabICLv2 on five. The rank score rewards consistency across all within-task ranks rather than counting only first places. Scores have been recalculated with TabICLv2 included and are not directly comparable with scores from the earlier 15-method comparison.
 
 ### Purpose
 NIRBENCH curates publicly available datasets as fixed chemometric tasks and provides a common protocol that researchers can use to test deep learning models for NIR and related spectral analysis. It also provides local implementations of several published NIR architectures as starting points. Future versions will add architectures and datasets, as well as a shared hyperparameter-optimization pipeline developed with colleagues from LabCom Aiol (Artificial Intelligence and Optics Laboratory) and the ChemHouse Research Group at UMR ITAP (INRAE).
 
-The current results show that TabPFN-3.5, a foundation model for tabular data, achieves a higher cross-task rank score than most NIR-specific deep learning architectures and the optimized PLS baseline. This is notable because TabPFN was not designed specifically for highly collinear, structured spectral data, yet it performs consistently across the benchmark tasks. A previous TabPFN version also performed strongly on this type of data in [Reiter et al. (2026)](https://arxiv.org/abs/2605.21544).
+The current results show that the tabular foundation models TabPFN-3.5 and TabICLv2 achieve higher cross-task rank scores than most NIR-specific deep learning architectures and the optimized PLS baseline. These results support including pretrained tabular models as additional references when evaluating spectral regression architectures. A previous TabPFN version also performed strongly on this type of data in [Reiter et al. (2026)](https://arxiv.org/abs/2605.21544).
 
 ## Data, code, and model licenses
 
-The Apache License 2.0 covers the benchmark software authored for this repository. It does not relicense the included scientific datasets, TabPFN weights, or third-party packages. Dataset provenance and task mappings are in [DATASETS.md](DATASETS.md), and dataset licenses, permissions, redistribution status, and modifications are in [DATA_LICENSES.md](DATA_LICENSES.md). Tasks 2 and 11 are included under written redistribution permission from Jean-Michel Roger / ChemHouse, recorded in [CHEMHOUSE_PERMISSION.md](CHEMHOUSE_PERMISSION.md); no standard dataset license was specified for them. Architecture references are in [MODEL_REFERENCES.md](MODEL_REFERENCES.md). Users remain responsible for the terms attached to each original dataset and to the TabPFN-3.5 checkpoint.
+The Apache License 2.0 covers the benchmark software authored for this repository. It does not relicense the included scientific datasets, TabPFN or TabICL weights, or third-party packages. Dataset provenance and task mappings are in [DATASETS.md](DATASETS.md), and dataset licenses, permissions, redistribution status, and modifications are in [DATA_LICENSES.md](DATA_LICENSES.md). Tasks 2 and 11 are included under written redistribution permission from Jean-Michel Roger / ChemHouse, recorded in [CHEMHOUSE_PERMISSION.md](CHEMHOUSE_PERMISSION.md); no standard dataset license was specified for them. Architecture references are in [MODEL_REFERENCES.md](MODEL_REFERENCES.md). Users remain responsible for the terms attached to each original dataset and to the TabPFN-3.5 and TabICLv2 checkpoints.
 
 ## Citation
 
 Use [CITATION.cff](CITATION.cff) to cite this software, and cite the original dataset and model papers relevant to your use. For TabPFN-3.5, see the [technical report](https://arxiv.org/abs/2609.17895) and the foundational TabPFN paper: Hollmann et al., *Nature* 637, 319–326 (2025), [doi:10.1038/s41586-024-08328-6](https://doi.org/10.1038/s41586-024-08328-6).
+
+For TabICLv2, cite Qu, Holzmüller, Varoquaux and Le Morvan (2026), *TabICLv2: A better, faster, scalable, and open tabular foundation model*, [arXiv:2602.11139](https://arxiv.org/abs/2602.11139).

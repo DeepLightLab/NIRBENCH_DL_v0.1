@@ -117,6 +117,7 @@ def main() -> None:
         "benchmark.py",
         "benchmark_newmodel.py",
         "benchmark_tabpfn.py",
+        "benchmark_tabicl.py",
         "pls_baseline.py",
     ):
         if not (ROOT / entry_point).is_file():
@@ -128,7 +129,10 @@ def main() -> None:
             print(f"  - {error}")
         raise SystemExit(1)
 
-    print("\nValidation passed: 30 datasets, 60 fixed splits, 13 model modules.")
+    print(
+        "\nValidation passed: 30 datasets, 60 fixed splits, 13 DL model modules; "
+        "TabPFN, TabICL and PLS benchmark entry points are present."
+    )
 
 
 if __name__ == "__main__":

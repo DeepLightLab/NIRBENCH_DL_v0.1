@@ -10,3 +10,4 @@ tensorflow==2.21.0
 keras==3.14.1
 torch==2.12.0
 tabpfn==9.0.0
+tabicl==2.2.0

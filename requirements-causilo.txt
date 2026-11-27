@@ -1,0 +1,12 @@
+# Reproduction pins for the Causilo baseline; install in a separate environment
+# if the existing benchmark dependencies require another PyTorch version.
+causilo==1.5.1
+torch==2.15.0
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+scikit-learn==1.8.0
+safetensors==0.8.0
+huggingface-hub==1.15.0
+matplotlib==3.10.9
+psutil==7.2.2

@@ -118,6 +118,7 @@ def main() -> None:
         "benchmark_newmodel.py",
         "benchmark_tabpfn.py",
         "benchmark_tabicl.py",
+        "benchmark_causilo.py",
         "pls_baseline.py",
     ):
         if not (ROOT / entry_point).is_file():
@@ -131,7 +132,7 @@ def main() -> None:
 
     print(
         "\nValidation passed: 30 datasets, 60 fixed splits, 13 DL model modules; "
-        "TabPFN, TabICL and PLS benchmark entry points are present."
+        "TabPFN, TabICL, Causilo and PLS benchmark entry points are present."
     )
 
 

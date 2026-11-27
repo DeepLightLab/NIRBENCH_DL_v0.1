@@ -18,6 +18,8 @@ The benchmark adapts the following spectral architectures to single-output regre
 | `models/CNN_1D_1N_3.py` | Simple one-layer narrow-kernel benchmark baseline |
 | `models/CNN_1D_3_1.py` | Simple three-block 1D CNN benchmark baseline |
 | `benchmark_tabpfn.py` | Hollmann et al. (2025), *Accurate predictions on small data with a tabular foundation model*, [doi:10.1038/s41586-024-08328-6](https://doi.org/10.1038/s41586-024-08328-6); [TabPFN-3.5 technical report](https://arxiv.org/abs/2609.17895) |
+| `benchmark_tabicl.py` | Qu et al. (2026), *TabICLv2: A better, faster, scalable, and open tabular foundation model*, [arXiv:2602.11139](https://arxiv.org/abs/2602.11139) |
+| `benchmark_causilo.py` | Cho et al. (2026), *Causilo Technical Report*, [arXiv:2609.22866](https://arxiv.org/abs/2609.22866) |
 | `pls_baseline.py` | Wold, Sjöström and Eriksson (2001), *PLS-regression: a basic tool of chemometrics*, [doi:10.1016/S0169-7439(01)00155-1](https://doi.org/10.1016/S0169-7439(01)00155-1) |
 
 The neural-network models in this repository are local implementations and interpretations of the architectures described in the cited papers, based on the information available in those papers. Because some implementation details are not fully specified, the original authors' implementations may differ slightly from the versions presented here. The files also contain benchmark-specific regression heads, input-shape handling, scaling, and training protocol adaptations.

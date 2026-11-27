@@ -594,7 +594,7 @@ def build_global_model_ranking() -> None:
     # official leaderboard CSV DL-only. The PLS score is used only as a
     # reference line in a secondary plot.
     pls_general_score: float | None = None
-    pls_baseline_path = repo_root / "pls_baseline_benchmark.cvs"
+    pls_baseline_path = repo_root / "pls_baseline_benchmark.csv"
     if pls_baseline_path.exists():
         try:
             pls_df = pd.read_csv(pls_baseline_path)

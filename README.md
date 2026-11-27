@@ -1,6 +1,6 @@
 # NIRBENCH-DL v0.1
 
-[NIRBENCH-DL v0.1](https://deeplightlab.github.io/nirbench01/index.html) (live dashboard) benchmarks deep learning models on chemometric regression tasks based on near-infrared (NIR) spectra. It evaluates the out-of-the-box performance, without hyperparameter optimization, of **13 deep learning architectures** designed for NIR analysis against three baselines: the tabular foundation models **TabPFN-3.5** and **TabICLv2**, and an optimized **partial least squares (PLS)** reference with jointly selected preprocessing and latent variables. All methods use the same **30 fixed train/test tasks**. The benchmark is intended to show how consistently different architectures generalize across multiple spectral prediction tasks and to help researchers evaluate existing or newly developed models.
+[NIRBENCH-DL v0.1](https://deeplightlab.github.io/nirbench01/index.html) (live dashboard) benchmarks deep learning models on chemometric regression tasks based on near-infrared (NIR) spectra. It evaluates the out-of-the-box performance, without hyperparameter optimization, of **13 deep learning architectures** designed for NIR analysis against four baselines: the tabular foundation models **TabPFN-3.5**, **TabICLv2** and **Causilo 1.5**, and an optimized **partial least squares (PLS)** reference with jointly selected preprocessing and latent variables. All methods use the same **30 fixed train/test tasks**. The benchmark is intended to show how consistently different architectures generalize across multiple spectral prediction tasks and to help researchers evaluate existing or newly developed models.
 
 
 ## Repository contents
@@ -10,6 +10,9 @@
 ├── benchmark.py             # 13 TensorFlow/Keras models
 ├── benchmark_tabpfn.py      # TabPFN-3.5 regressor
 ├── benchmark_tabicl.py      # TabICLv2 regressor
+├── benchmark_causilo.py     # frozen Causilo 1.5 regressor
+├── CAUSILO_BASELINE.md       # checkpoint, protocol and verification
+├── requirements-causilo.txt # separate Causilo dependency pins
 ├── TABICL_BASELINE.md        # TabICLv2 protocol and output details
 ├── benchmark_newmodel.py    # drop-in evaluator for a new Keras model
 ├── pls_baseline.py          # preprocessing-aware PLS baseline
@@ -50,6 +53,17 @@ TabPFN is pretrained, so it has no epoch-selection phase. Feature and target sca
 TabICLv2 is also pretrained and uses the same fixed partitions, training-only feature and target standardization, and ten seeds (12345–12354) as TabPFN. Each run uses the complete training partition as context for the frozen regression model, with no cross-validation, fine-tuning or epoch selection.
 
 The baseline uses the pinned `tabicl-regressor-v2-20260212.ckpt` checkpoint and eight ensemble members per seed. Ensemble members are processed one at a time to limit memory use, without reducing the ensemble size. Predictions use the distribution mean and are returned to the target's original units. Reported metrics are the mean and sample standard deviation of held-out RMSE and R² over the ten seeds. In-context training metrics are left empty because the training labels are already available to the model.
+
+### Causilo 1.5
+
+Causilo is evaluated using package 1.5.1, the pinned official 1.5 regression
+checkpoint, eight ensemble members and the complete training context. Like
+the other foundation baselines, it uses training-only external feature and
+target standardization and ten seeds (12345–12354), without CV, fine-tuning,
+epoch selection or benchmark-specific HPO. Predictions use the distribution
+mean and are returned to original target units. See
+[CAUSILO_BASELINE.md](CAUSILO_BASELINE.md) for the full settings and checkpoint
+fingerprints.
 
 ### PLS
 
@@ -228,6 +242,31 @@ python benchmark_tabicl.py --dataset 1 3 13 --device cuda
 
 Completed seeds are checked and reused when the same command is run again. Changed configurations require a separate `--results-dir` so incompatible results are not combined. The current runner uses POSIX directory locking and should be run on Linux, macOS or WSL. See [TABICL_BASELINE.md](TABICL_BASELINE.md) for the complete protocol and available options.
 
+### Causilo 1.5 on all datasets
+
+Install the separate tested dependency set in a clean environment:
+
+```bash
+python -m pip install -r requirements-causilo.txt
+python benchmark_causilo.py --download-only
+```
+
+Causilo was evaluated with PyTorch 2.15.0; the original baseline requirements
+retain PyTorch 2.12.0. Use separate environments rather than installing both
+sets together. Prepare the data as above and perform the synthetic warm-up
+in [CAUSILO_BASELINE.md](CAUSILO_BASELINE.md) before collecting measured runs.
+
+```bash
+python benchmark_causilo.py --device cuda --offline
+python scripts/verify_causilo_results.py
+```
+
+Use `--dataset 1 3 13` to select tasks or `--device cpu` with a separate
+`--results-dir` for CPU evaluation. Completed seeds are checked and reused
+when rerunning the same command. On synchronized filesystems, the optional
+`python scripts/run_causilo_resumable.py --device cuda --offline` launcher
+retries temporary output-file locks without changing the scientific protocol.
+
 ### Optimized PLS on all datasets
 
 ```bash
@@ -242,17 +281,19 @@ python pls_baseline.py --dataset 1-Wheat_kernels_protein --max-lv 3
 
 ## Outputs
 
-Deep learning, TabPFN and TabICL outputs are written below `results/<model>/`:
+Deep learning, TabPFN, TabICL and Causilo outputs are written below `results/<model>/`:
 
 - `<model>_summary.csv`: one row per completed dataset;
 - `<dataset>_metrics.csv`: mean and standard deviation of repeated-run metrics;
 - `<dataset>_preds.csv`: measured and predicted values;
 - `<dataset>_plot.png`: prediction or training diagnostic plot;
-- TabPFN and TabICL additionally write `<dataset>_runs.csv` and `<dataset>_protocol.json`.
+- TabPFN, TabICL and Causilo additionally write `<dataset>_runs.csv` and `<dataset>_protocol.json`.
 
 TabICLv2 uses `results/TabICLv2/` and also saves `<dataset>_predictions.npz` with all ten seeds' predictions, a global `protocol.json`, and per-seed completion records under `runs/`. Its `<dataset>_preds.csv` and plot represent the last seed, while the metric tables summarize all ten seeds.
 
-The PLS command writes `pls_baseline_benchmark.cvs` and `pls_preprocessing_search.csv`. The `.cvs` spelling is retained for compatibility with the current report and website pipeline.
+The PLS command writes `pls_baseline_benchmark.csv` and `pls_preprocessing_search.csv`.
+
+Causilo uses `results/Causilo15/` with the same aggregate, per-seed and all-seed prediction files. Its verifier independently recomputes metrics from saved predictions and checks checkpoint, code, loader and input fingerprints. Prior baseline inputs and test targets are also compared when their saved outputs are available.
 
 ## Reproducibility and interpretation
 
@@ -265,19 +306,21 @@ The PLS command writes `pls_baseline_benchmark.cvs` and `pls_preprocessing_searc
 
 ## Current result snapshot
 
-The completed 30-task comparison includes **16 methods**: 13 DL architectures and three baselines. TabPFN-3.5 has the highest cross-task rank score (**91.6/100**), followed by **TabICLv2 (88.0/100)** and optimized PLS (**86.4/100**). DeepSpectra and IPA each score **70.7/100**. PLS records the lowest RMSE on 16 tasks, TabPFN-3.5 on nine and TabICLv2 on five. The rank score rewards consistency across all within-task ranks rather than counting only first places. Scores have been recalculated with TabICLv2 included and are not directly comparable with scores from the earlier 15-method comparison.
+The completed comparison includes **17 methods** on **30 tasks**: 13 DL architectures and four baselines. The highest scores are **Causilo 1.5 (97.08/100)**, **TabPFN-3.5 (86.46/100)**, **TabICLv2 (83.33/100)**, **optimized PLS (82.50/100)**. Lowest-RMSE task counts are Causilo 1.5: 20, TabPFN-3.5: 1, TabICLv2: 2, optimized PLS: 7. The rank score averages all within-task ranks rather than counting only first places; these scores should not be compared directly with earlier 16-method scores. See the [technical report](preliminary_report/benchmark-report.pdf) and [dashboard data snapshot](https://deeplightlab.github.io/nirbench01/data.json) for task-level results.
 
 ### Purpose
 NIRBENCH curates publicly available datasets as fixed chemometric tasks and provides a common protocol that researchers can use to test deep learning models for NIR and related spectral analysis. It also provides local implementations of several published NIR architectures as starting points. Future versions will add architectures and datasets, as well as a shared hyperparameter-optimization pipeline developed with colleagues from LabCom Aiol (Artificial Intelligence and Optics Laboratory) and the ChemHouse Research Group at UMR ITAP (INRAE).
 
-The current results show that the tabular foundation models TabPFN-3.5 and TabICLv2 achieve higher cross-task rank scores than most NIR-specific deep learning architectures and the optimized PLS baseline. These results support including pretrained tabular models as additional references when evaluating spectral regression architectures. A previous TabPFN version also performed strongly on this type of data in [Reiter et al. (2026)](https://arxiv.org/abs/2605.21544).
+The current results show that the tabular foundation models Causilo 1.5, TabPFN-3.5 and TabICLv2 achieve higher cross-task rank scores than most NIR-specific deep learning architectures and the optimized PLS baseline. These results support including pretrained tabular models as additional references when evaluating spectral regression architectures. A previous TabPFN version also performed strongly on this type of data in [Reiter et al. (2026)](https://arxiv.org/abs/2605.21544).
 
 ## Data, code, and model licenses
 
-The Apache License 2.0 covers the benchmark software authored for this repository. It does not relicense the included scientific datasets, TabPFN or TabICL weights, or third-party packages. Dataset provenance and task mappings are in [DATASETS.md](DATASETS.md), and dataset licenses, permissions, redistribution status, and modifications are in [DATA_LICENSES.md](DATA_LICENSES.md). Tasks 2 and 11 are included under written redistribution permission from Jean-Michel Roger / ChemHouse, recorded in [CHEMHOUSE_PERMISSION.md](CHEMHOUSE_PERMISSION.md); no standard dataset license was specified for them. Architecture references are in [MODEL_REFERENCES.md](MODEL_REFERENCES.md). Users remain responsible for the terms attached to each original dataset and to the TabPFN-3.5 and TabICLv2 checkpoints.
+The Apache License 2.0 covers the benchmark software authored for this repository. It does not relicense the included scientific datasets, TabPFN, TabICL or Causilo weights, or third-party packages. Dataset provenance and task mappings are in [DATASETS.md](DATASETS.md), and dataset licenses, permissions, redistribution status, and modifications are in [DATA_LICENSES.md](DATA_LICENSES.md). Tasks 2 and 11 are included under written redistribution permission from Jean-Michel Roger / ChemHouse, recorded in [CHEMHOUSE_PERMISSION.md](datasets/CHEMHOUSE_PERMISSION.md); no standard dataset license was specified for them. Architecture references are in [MODEL_REFERENCES.md](MODEL_REFERENCES.md). Users remain responsible for the terms attached to each original dataset and to the TabPFN-3.5, TabICLv2 and Causilo checkpoints.
 
 ## Citation
 
 Use [CITATION.cff](CITATION.cff) to cite this software, and cite the original dataset and model papers relevant to your use. For TabPFN-3.5, see the [technical report](https://arxiv.org/abs/2609.17895) and the foundational TabPFN paper: Hollmann et al., *Nature* 637, 319–326 (2025), [doi:10.1038/s41586-024-08328-6](https://doi.org/10.1038/s41586-024-08328-6).
 
 For TabICLv2, cite Qu, Holzmüller, Varoquaux and Le Morvan (2026), *TabICLv2: A better, faster, scalable, and open tabular foundation model*, [arXiv:2602.11139](https://arxiv.org/abs/2602.11139).
+
+For the Causilo baseline, also cite Cho et al. (2026), [Causilo Technical Report](https://arxiv.org/abs/2609.22866).

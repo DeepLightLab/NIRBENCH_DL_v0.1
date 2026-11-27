@@ -300,7 +300,7 @@ def main() -> None:
     )
     parser.add_argument("--max-lv", type=int, default=MAX_LV)
     parser.add_argument("--cv-folds", type=int, default=CV_FOLDS)
-    parser.add_argument("--output", default="pls_baseline_benchmark.cvs")
+    parser.add_argument("--output", default="pls_baseline_benchmark.csv")
     parser.add_argument(
         "--search-output",
         default="pls_preprocessing_search.csv",

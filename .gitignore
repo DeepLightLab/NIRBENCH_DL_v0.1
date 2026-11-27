@@ -8,7 +8,7 @@ __pycache__/
 
 # Benchmark outputs
 results/
-pls_baseline_benchmark.cvs
+pls_baseline_benchmark.csv
 pls_preprocessing_search.csv
 *.log
 slurm-*.out

@@ -319,9 +319,11 @@ The Apache License 2.0 covers the benchmark software authored for this repositor
 
 ## Citation
 
+> Passos, D. (2026). *NIRBENCH-DL v0.1* (Version 0.1) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.24625774>
+
 Citing NIRBENCH-DL does not replace citing the original sources of the datasets used.
 
-Use [CITATION.cff](CITATION.cff) to cite this software, and cite the original dataset and model papers relevant to your use. For TabPFN-3.5, see the [technical report](https://arxiv.org/abs/2609.17895) and the foundational TabPFN paper: Hollmann et al., *Nature* 637, 319–326 (2025), [doi:10.1038/s41586-024-08328-6](https://doi.org/10.1038/s41586-024-08328-6).
+Use [CITATION.cff](CITATION.cff) for machine-readable citation metadata. See [DATASETS.md](DATASETS.md) for the original dataset references and cite the model papers relevant to your use. For TabPFN-3.5, see the [technical report](https://arxiv.org/abs/2609.17895) and the foundational TabPFN paper: Hollmann et al., *Nature* 637, 319–326 (2025), [doi:10.1038/s41586-024-08328-6](https://doi.org/10.1038/s41586-024-08328-6).
 
 For TabICLv2, cite Qu, Holzmüller, Varoquaux and Le Morvan (2026), *TabICLv2: A better, faster, scalable, and open tabular foundation model*, [arXiv:2602.11139](https://arxiv.org/abs/2602.11139).
 

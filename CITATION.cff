@@ -1,7 +1,8 @@
 cff-version: 1.2.0
-message: "If you use NIRBENCH-DL, please cite this repository and the original datasets and model papers listed in the documentation. Citing NIRBENCH-DL does not replace citing the original sources of the datasets used."
+message: "If you use NIRBENCH-DL, please cite this software release and the original datasets and model papers listed in the documentation. Citing NIRBENCH-DL does not replace citing the original sources of the datasets used."
 title: "NIRBENCH-DL v0.1"
 type: software
+doi: 10.5281/zenodo.24625774
 authors:
   - family-names: Passos
     given-names: Dário

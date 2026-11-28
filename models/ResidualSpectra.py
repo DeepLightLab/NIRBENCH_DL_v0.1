@@ -1,6 +1,6 @@
 """
 ResidualSpectra model factory — TensorFlow/Keras >= 2.20 (regression adaptation)
-Implementation by: D.Passos (dmpassos@uagl.pt)
+Implementation by: D.Passos (dmpassos@ualg.pt)
 
 Paper:
 Xin Wang et al., "End-to-end analysis modeling of vibrational spectroscopy based on deep learning approach",

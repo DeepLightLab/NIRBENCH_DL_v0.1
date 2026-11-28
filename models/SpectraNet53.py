@@ -1,6 +1,6 @@
 """
 SpectraNet-53 (adapted for regression) - TensorFlow/Keras 2.20
-Implementation by: D.Passos (dmpassos@uagl.pt)
+Implementation by: D.Passos (dmpassos@ualg.pt)
 
 Paper: "SpectraNet–53: A deep residual learning architecture for predicting soluble solids content with VIS–NIR spectroscopy"
 J.A. Martins et al., Computers and Electronics in Agriculture 197 (2022) 106945.

@@ -1,6 +1,6 @@
 """
 Mark-Spectra Model Implementation (TensorFlow / Keras)
-Implementation by: D.Passos (dmpassos@uagl.pt)
+Implementation by: D.Passos (dmpassos@ualg.pt)
 
 Paper:
 Yueting Wang, Minzan Li, Ronghua Ji, Minjuan Wang, Yao Zhang, Lihua Zheng,

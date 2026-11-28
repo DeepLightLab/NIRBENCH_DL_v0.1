@@ -1,6 +1,6 @@
 """
 SpectraTr (Transformer-for-NIR) - TensorFlow/Keras implementation (v2.20 compatible)
-Implementation by: D.Passos (dmpassos@uagl.pt)
+Implementation by: D.Passos (dmpassos@ualg.pt)
 
 Paper:
   P. Fu et al., "SpectraTr: A novel deep learning model for qualitative analysis of drug spectroscopy",

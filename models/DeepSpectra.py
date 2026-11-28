@@ -25,7 +25,7 @@ def deepspectra_model(input_vector_dimension,
     """
     Builds the DeepSpectra CNN model as described in the paper.
     Analytica Chimica Acta 1058 (2019) 48-57. 
-    Implementation by: D.Passos (dmpassos@uagl.pt)
+    Implementation by: D.Passos (dmpassos@ualg.pt)
     Args:
         input_vector_dimension (int): The number of features in the input spectra.
         kernel_size_1 (int): Kernel size for the first convolutional layer (Conv1).

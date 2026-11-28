@@ -1,6 +1,6 @@
 """
 Spectraformer — TensorFlow/Keras >= 2.20 (adapted for regression)
-Implementation by: D.Passos (dmpassos@uagl.pt)
+Implementation by: D.Passos (dmpassos@ualg.pt)
 
 Paper:
 Zhuo Chen, Rigui Zhou, Pengju Ren, "Spectraformer: deep learning model for grain spectral qualitative analysis based on transformer structure",

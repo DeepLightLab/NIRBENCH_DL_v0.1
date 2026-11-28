@@ -1,6 +1,6 @@
 """
 1D-Inception-ResNet for NIR quantitative analysis (regression).
-Implementation by: D.Passos (dmpassos@uagl.pt)
+Implementation by: D.Passos (dmpassos@ualg.pt)
 
 Paper:
 A. Tan et al., "1D-inception-resnet for NIR quantitative analysis and its transferability

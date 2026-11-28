@@ -1,6 +1,6 @@
 """
 SCNet: short-cut concatenate convolutional network for 1D spectra regression.
-Implementation by: D.Passos (dmpassos@uagl.pt)
+Implementation by: D.Passos (dmpassos@ualg.pt)
 
 Paper:
 Z. Li et al., "SCNet: A deep learning network framework for analyzing near-infrared spectroscopy using short-cut",

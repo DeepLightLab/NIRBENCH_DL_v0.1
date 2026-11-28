@@ -1,6 +1,6 @@
 """
 IPA (Inception for Petroleum Analysis) model factory — TensorFlow/Keras >= 2.20
-Implementation by: D.Passos (dmpassos@uagl.pt)
+Implementation by: D.Passos (dmpassos@ualg.pt)
 
 Paper:
 F. Haffner et al., "IPA: A deep CNN based on Inception for Petroleum Analysis",

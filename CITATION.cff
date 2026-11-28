@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use NIRBENCH-DL, please cite this repository and the original datasets and model papers listed in the documentation."
+message: "If you use NIRBENCH-DL, please cite this repository and the original datasets and model papers listed in the documentation. Citing NIRBENCH-DL does not replace citing the original sources of the datasets used."
 title: "NIRBENCH-DL v0.1"
 type: software
 authors:

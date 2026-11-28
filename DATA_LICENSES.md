@@ -134,6 +134,8 @@ The dataset files for tasks 15, 16, and 21 are licensed under [CC BY 4.0](https:
 
 ## Attribution and modification requirements
 
+Citing NIRBENCH-DL does not replace citing the original sources of the datasets used.
+
 For material under CC BY 4.0, downstream users must credit the creators, link the license, link the source when practicable, and indicate that NIRBENCH-DL converted and reorganized the data. For the tomato material under CC BY-SA 4.0, the same attribution requirements apply and adapted copies must remain under CC BY-SA 4.0 or a compatible license.
 
 For the ChemProject datasets in tasks 2 and 11, preserve the written-permission record, original creator attribution, source links, and transformation descriptions. Their permission is separate from the repository software license.
